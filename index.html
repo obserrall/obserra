@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OBSERRA — Infrastructure Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #000000;
+  --bg: #080808;
+  --bg2: #0e0e0e;
+  --bg3: #141414;
+  --bg4: #1a1a1a;
+  --border: #1f1f1f;
+  --border2: #2a2a2a;
+  --amber: #f0a500;
+  --amber-glow: rgba(240,165,0,0.06);
+  --text: #e8e8e8;
+  --text2: #9a9a9a;
+  --text3: #484848;
+  --green: #22c55e;
+  --red: #ef4444;
+  --blue: #3b82f6;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'IBM Plex Sans', sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--text);font-family:var(--mono);font-size:13px;line-height:1.5;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.025) 2px,rgba(0,0,0,0.025) 4px);pointer-events:none;z-index:9999}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;font-family:var(--mono)}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:var(--black)}
+::-webkit-scrollbar-thumb{background:var(--border2)}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;height:48px;display:flex;align-items:center;background:rgba(0,0,0,0.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.nav-inner{display:flex;align-items:center;width:100%;padding:0 20px;gap:0}
+.logo{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.15em;color:var(--text);text-transform:uppercase;margin-right:40px;white-space:nowrap}
+.logo-mark{width:22px;height:22px;border:1.5px solid var(--amber);border-radius:3px;display:flex;align-items:center;justify-content:center}
+.logo-mark::before{content:'';width:8px;height:8px;background:var(--amber);border-radius:1px}
+.nav-links{display:flex;align-items:center;gap:0;list-style:none;flex:1}
+.nav-links li a{display:block;padding:0 16px;height:48px;line-height:48px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);border-right:1px solid var(--border);transition:color .15s,background .15s}
+.nav-links li:first-child a{border-left:1px solid var(--border)}
+.nav-links li a:hover{color:var(--text);background:var(--bg2)}
+.nav-links li a.active{color:var(--amber)}
+.nav-right{display:flex;align-items:center;gap:16px;margin-left:auto}
+.nav-status{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--text3);letter-spacing:.05em}
+.status-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:blink 2s ease infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.btn-nav{height:30px;padding:0 16px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-family:var(--mono);font-weight:500;border:1px solid var(--amber);background:transparent;color:var(--amber);transition:background .15s,color .15s}
+.btn-nav:hover{background:var(--amber);color:var(--black)}
+.hamburger{display:none;background:none;border:none;padding:4px;flex-direction:column;gap:4px;margin-left:auto}
+.hamburger span{display:block;width:18px;height:1px;background:var(--text2);transition:all .2s}
+
+/* MOBILE MENU */
+.mobile-menu{display:none;position:fixed;top:48px;left:0;right:0;background:var(--black);border-bottom:1px solid var(--border);z-index:199;flex-direction:column}
+.mobile-menu.open{display:flex}
+.mobile-menu a{display:block;padding:14px 20px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);border-bottom:1px solid var(--border);transition:color .15s}
+.mobile-menu a:hover{color:var(--amber)}
+.mobile-menu .m-cta{color:var(--amber);font-weight:500}
+
+/* TICKER */
+.ticker-bar{position:fixed;top:48px;left:0;right:0;z-index:100;height:28px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;overflow:hidden}
+.ticker-label{flex-shrink:0;padding:0 12px;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--amber);border-right:1px solid var(--border);height:100%;display:flex;align-items:center;background:var(--amber-glow);white-space:nowrap}
+.ticker-scroll{display:flex;animation:scrollTicker 32s linear infinite;white-space:nowrap;padding-left:24px}
+.ticker-item{display:flex;align-items:center;gap:8px;padding:0 24px;font-size:10px;color:var(--text2);border-right:1px solid var(--border)}
+.ticker-item .t-name{color:var(--text);font-weight:500}
+.ticker-item .t-up{color:var(--green)}
+.ticker-item .t-down{color:var(--red)}
+@keyframes scrollTicker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* HERO */
+.hero{min-height:100vh;padding:140px 20px 80px;display:flex;flex-direction:column;align-items:flex-start;max-width:1200px;margin:0 auto;position:relative}
+.hero-eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:32px;animation:fadeIn .5s ease both}
+.eyebrow-tag{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);padding:4px 10px;border:1px solid rgba(240,165,0,.3);background:var(--amber-glow)}
+.eyebrow-line{font-size:9px;letter-spacing:.1em;color:var(--text3)}
+.hero-title{font-size:clamp(2.2rem,6vw,5rem);font-weight:600;line-height:1.0;letter-spacing:-0.02em;margin-bottom:8px;font-family:var(--mono);animation:fadeIn .5s .1s ease both;color:var(--text);text-transform:uppercase}
+.hero-title .dim{color:var(--text3)}
+.hero-title .amber{color:var(--amber)}
+.hero-subtitle{font-size:clamp(.85rem,2vw,1.1rem);font-weight:600;letter-spacing:.05em;color:var(--text2);margin-bottom:28px;text-transform:uppercase;font-family:var(--mono);animation:fadeIn .5s .15s ease both}
+.hero-desc{font-family:var(--sans);font-size:14px;color:var(--text2);max-width:500px;line-height:1.7;font-weight:300;margin-bottom:36px;animation:fadeIn .5s .2s ease both}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;animation:fadeIn .5s .25s ease both}
+.btn-primary{height:40px;padding:0 24px;font-size:11px;letter-spacing:.15em;text-transform:uppercase;font-family:var(--mono);font-weight:500;background:var(--amber);color:var(--black);border:none;display:inline-flex;align-items:center;gap:10px;transition:opacity .15s}
+.btn-primary:hover{opacity:.85}
+.btn-secondary{height:40px;padding:0 24px;font-size:11px;letter-spacing:.15em;text-transform:uppercase;font-family:var(--mono);font-weight:400;background:transparent;color:var(--text2);border:1px solid var(--border2);display:inline-flex;align-items:center;gap:10px;transition:color .15s,border-color .15s}
+.btn-secondary:hover{color:var(--text);border-color:var(--text3)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* TERMINAL */
+.hero-terminal{width:100%;max-width:1100px;margin:56px auto 0;border:1px solid var(--border);background:var(--bg);animation:fadeIn .7s .35s ease both}
+.terminal-header{height:36px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 14px;gap:12px}
+.t-dots{display:flex;gap:5px}
+.t-dot{width:8px;height:8px;border-radius:50%}
+.t-dot.r{background:#3a1010;border:1px solid #5a2020}
+.t-dot.y{background:#3a2e10;border:1px solid #5a4a20}
+.t-dot.g{background:#0f2a14;border:1px solid #1e4a28}
+.t-path{flex:1;font-size:10px;color:var(--text3);letter-spacing:.05em;text-align:center}
+.t-time{font-size:10px;color:var(--text3);font-family:var(--mono)}
+.terminal-body{display:grid;grid-template-columns:200px 1fr 230px;min-height:400px}
+.t-sidebar{border-right:1px solid var(--border);padding:16px 0}
+.t-sidebar-title{padding:0 14px 10px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text3);border-bottom:1px solid var(--border);margin-bottom:4px}
+.t-nav-item{display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:11px;color:var(--text3);letter-spacing:.04em;border-left:2px solid transparent;transition:all .1s;cursor:default}
+.t-nav-item.active{color:var(--amber);background:var(--amber-glow);border-left-color:var(--amber)}
+.t-nav-item:hover:not(.active){color:var(--text2);background:var(--bg2)}
+.t-nav-dot{width:5px;height:5px;border-radius:50%;background:var(--text3);flex-shrink:0}
+.t-nav-item.active .t-nav-dot{background:var(--amber)}
+.t-nav-badge{margin-left:auto;font-size:9px;padding:1px 6px;background:rgba(239,68,68,.15);color:var(--red);border-radius:2px}
+.t-nav-badge.ok{background:rgba(34,197,94,.1);color:var(--green)}
+.t-main{border-right:1px solid var(--border);padding:16px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.t-section-label{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border)}
+.kpi-cell{background:var(--bg);padding:12px}
+.kpi-label{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+.kpi-value{font-size:1.4rem;font-weight:600;line-height:1;letter-spacing:-0.03em;color:var(--text)}
+.kpi-value.green{color:var(--green)}
+.kpi-value.red{color:var(--red)}
+.kpi-value.amber{color:var(--amber)}
+.kpi-delta{font-size:9px;color:var(--text3);margin-top:4px}
+.kpi-delta.up{color:var(--green)}
+.kpi-delta.dn{color:var(--red)}
+.chart-wrap{border:1px solid var(--border);background:var(--bg);padding:12px}
+.chart-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.chart-title{font-size:10px;color:var(--text2);letter-spacing:.05em}
+.chart-tabs{display:flex}
+.chart-tab{font-size:9px;padding:2px 8px;border:1px solid var(--border);background:transparent;color:var(--text3);letter-spacing:.08em;font-family:var(--mono);transition:all .1s}
+.chart-tab.active{background:var(--amber);color:var(--black);border-color:var(--amber)}
+.chart-svg-wrap{height:88px}
+.chart-svg-wrap svg{width:100%;height:100%}
+.log-feed{border:1px solid var(--border);background:var(--bg)}
+.log-feed-header{padding:7px 12px;border-bottom:1px solid var(--border);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--text3);display:flex;justify-content:space-between;align-items:center}
+.live-badge{display:flex;align-items:center;gap:5px;font-size:9px;color:var(--green)}
+.log-row{display:grid;grid-template-columns:62px 36px 1fr;gap:10px;padding:5px 12px;border-bottom:1px solid rgba(31,31,31,.5);font-size:10px;align-items:center;transition:background .1s}
+.log-row:hover{background:var(--bg2)}
+.log-time{color:var(--text3)}
+.log-level{font-weight:600;font-size:9px;letter-spacing:.04em}
+.log-level.info{color:var(--blue)}
+.log-level.warn{color:var(--amber)}
+.log-level.err{color:var(--red)}
+.log-level.ok{color:var(--green)}
+.log-msg{color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-panel{padding:16px;display:flex;flex-direction:column;gap:12px}
+.panel-section{display:flex;flex-direction:column;gap:0}
+.panel-title{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text3);padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:4px}
+.service-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(31,31,31,.4)}
+.svc-indicator{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.svc-indicator.ok{background:var(--green)}
+.svc-indicator.warn{background:var(--amber)}
+.svc-indicator.err{background:var(--red)}
+.svc-name{font-size:10px;color:var(--text2);flex:1}
+.svc-val{font-size:10px;color:var(--text3)}
+.alert-item{padding:8px 10px;border:1px solid var(--border);background:var(--bg2);display:flex;flex-direction:column;gap:3px;margin-top:6px}
+.alert-head{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--text2)}
+.alert-severity{font-size:8px;padding:1px 5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.alert-severity.crit{background:rgba(239,68,68,.15);color:var(--red)}
+.alert-severity.warn{background:rgba(240,165,0,.1);color:var(--amber)}
+.alert-severity.info{background:rgba(59,130,246,.1);color:var(--blue)}
+.alert-meta{font-size:9px;color:var(--text3)}
+
+/* DIVIDER */
+.section-divider{border:none;border-top:1px solid var(--border);margin:0}
+
+/* DATA STRIP */
+.data-strip{background:var(--bg);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:40px 20px}
+.data-strip-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.data-cell{padding:20px 28px;border-right:1px solid var(--border)}
+.data-cell:last-child{border-right:none}
+.data-num{font-size:2.2rem;font-weight:600;letter-spacing:-0.04em;color:var(--amber);line-height:1;margin-bottom:6px}
+.data-label{font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase}
+
+/* SECTION */
+.section{padding:80px 20px;max-width:1200px;margin:0 auto}
+.s-label{font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:var(--amber);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.s-label::before{content:'';display:block;width:20px;height:1px;background:var(--amber)}
+.s-title{font-size:clamp(1.4rem,3.5vw,2.2rem);font-weight:600;letter-spacing:-0.02em;line-height:1.1;text-transform:uppercase;color:var(--text);margin-bottom:12px}
+.s-desc{font-family:var(--sans);font-size:14px;color:var(--text2);max-width:500px;line-height:1.7;font-weight:300;margin-bottom:44px}
+
+/* FEATURES */
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border)}
+.feat-cell{background:var(--bg);padding:28px;display:flex;flex-direction:column;gap:14px;transition:background .15s;position:relative}
+.feat-cell:hover{background:var(--bg2)}
+.feat-cell::before{content:'';position:absolute;top:0;left:0;width:2px;height:0;background:var(--amber);transition:height .3s ease}
+.feat-cell:hover::before{height:100%}
+.feat-num{font-size:9px;color:var(--text3);letter-spacing:.15em}
+.feat-icon-row{display:flex;align-items:center;gap:12px}
+.feat-icon{width:36px;height:36px;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:1rem;background:var(--bg2);flex-shrink:0}
+.feat-name{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text)}
+.feat-desc{font-family:var(--sans);font-size:13px;color:var(--text2);line-height:1.65;font-weight:300}
+
+/* HOW IT WORKS */
+.how-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--border);background:var(--border)}
+.how-cell{background:var(--bg);padding:28px 24px;position:relative}
+.how-num{font-size:3rem;font-weight:600;color:var(--bg3);line-height:1;margin-bottom:16px;letter-spacing:-0.05em}
+.how-title{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin-bottom:10px}
+.how-desc{font-family:var(--sans);font-size:13px;color:var(--text2);line-height:1.65;font-weight:300}
+.how-connector{position:absolute;top:28px;right:-12px;width:24px;height:1px;background:var(--amber);z-index:1;display:flex;align-items:center;justify-content:flex-end}
+.how-connector::after{content:'';border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:6px solid var(--amber)}
+
+/* PRICING */
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border)}
+.price-cell{background:var(--bg);padding:32px 28px;display:flex;flex-direction:column;gap:0;position:relative}
+.price-cell.featured{background:var(--bg2)}
+.price-featured-tag{position:absolute;top:0;right:0;font-size:8px;letter-spacing:.15em;text-transform:uppercase;font-weight:600;background:var(--amber);color:var(--black);padding:4px 12px}
+.price-tier{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text3);margin-bottom:16px}
+.price-amount{font-size:2.4rem;font-weight:600;letter-spacing:-0.04em;color:var(--text);line-height:1;margin-bottom:4px}
+.price-period{font-size:10px;color:var(--text3);margin-bottom:20px}
+.price-tagline{font-family:var(--sans);font-size:13px;color:var(--text2);line-height:1.6;font-weight:300;padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid var(--border)}
+.price-feats{display:flex;flex-direction:column;gap:8px;flex:1;margin-bottom:24px}
+.pf{display:flex;align-items:flex-start;gap:8px;font-size:11px;color:var(--text2);font-family:var(--sans)}
+.pf-check{color:var(--green);flex-shrink:0;font-size:10px;margin-top:2px}
+.pf-x{color:var(--text3);flex-shrink:0;font-size:10px;margin-top:2px}
+.pf.disabled{color:var(--text3)}
+.btn-price-outline{display:block;text-align:center;height:38px;line-height:38px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-family:var(--mono);border:1px solid var(--border2);color:var(--text2);transition:all .15s}
+.btn-price-outline:hover{border-color:var(--text3);color:var(--text)}
+.btn-price-solid{display:block;text-align:center;height:38px;line-height:38px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-family:var(--mono);font-weight:500;background:var(--amber);color:var(--black);border:none;transition:opacity .15s}
+.btn-price-solid:hover{opacity:.85}
+
+/* TESTIMONIALS */
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border)}
+.testi-cell{background:var(--bg);padding:28px;display:flex;flex-direction:column;gap:16px;transition:background .15s}
+.testi-cell:hover{background:var(--bg2)}
+.testi-quote-mark{font-size:2rem;color:var(--amber);line-height:1;opacity:.3}
+.testi-quote{font-family:var(--sans);font-size:13px;color:var(--text2);line-height:1.7;font-weight:300;flex:1}
+.testi-divider{height:1px;background:var(--border)}
+.testi-author{display:flex;align-items:center;gap:12px}
+.testi-avatar{width:32px;height:32px;background:var(--bg3);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--amber);flex-shrink:0}
+.author-name{font-size:11px;font-weight:500;color:var(--text)}
+.author-role{font-size:10px;color:var(--text3);margin-top:1px}
+
+/* CTA */
+.cta-section{background:var(--bg);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:80px 20px;text-align:center}
+.cta-inner{max-width:580px;margin:0 auto}
+.cta-title{font-size:clamp(1.4rem,3.5vw,2.4rem);font-weight:600;letter-spacing:-0.02em;text-transform:uppercase;line-height:1.1;margin-bottom:12px}
+.cta-sub{font-family:var(--sans);font-size:14px;color:var(--text2);line-height:1.7;font-weight:300;margin-bottom:32px}
+.cta-form{display:flex;gap:0;max-width:440px;margin:0 auto}
+.cta-input{flex:1;height:42px;padding:0 16px;background:var(--bg2);border:1px solid var(--border2);border-right:none;color:var(--text);font-family:var(--mono);font-size:12px;outline:none;transition:border-color .15s}
+.cta-input::placeholder{color:var(--text3)}
+.cta-input:focus{border-color:var(--amber)}
+.cta-submit{height:42px;padding:0 24px;background:var(--amber);color:var(--black);font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;border:none;transition:opacity .15s}
+.cta-submit:hover{opacity:.85}
+
+/* FOOTER */
+footer{background:var(--black);border-top:1px solid var(--border)}
+.footer-main{max-width:1200px;margin:0 auto;padding:48px 20px 40px;display:grid;grid-template-columns:2fr repeat(3,1fr);gap:40px}
+.footer-brand{padding-right:40px}
+.footer-logo{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.15em;color:var(--text);text-transform:uppercase;margin-bottom:14px}
+.footer-tagline{font-family:var(--sans);font-size:12px;color:var(--text3);line-height:1.6;font-weight:300;margin-bottom:20px}
+.footer-social{display:flex;gap:8px}
+.social-btn{width:28px;height:28px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--text3);transition:all .15s;letter-spacing:.05em}
+.social-btn:hover{border-color:var(--amber);color:var(--amber)}
+.footer-col h4{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text3);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.footer-col a{font-size:11px;color:var(--text3);transition:color .15s;letter-spacing:.03em}
+.footer-col a:hover{color:var(--amber)}
+.footer-bottom{border-top:1px solid var(--border);padding:16px 20px;max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.footer-bottom p{font-size:10px;color:var(--text3);letter-spacing:.05em}
+.footer-links{display:flex;gap:20px}
+.footer-links a{font-size:10px;color:var(--text3);letter-spacing:.05em;transition:color .15s}
+.footer-links a:hover{color:var(--text2)}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+.reveal.visible{opacity:1;transform:none}
+.reveal-d1{transition-delay:.08s}
+.reveal-d2{transition-delay:.16s}
+.reveal-d3{transition-delay:.24s}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .nav-links,.nav-status,.btn-nav{display:none}
+  .hamburger{display:flex}
+  .terminal-body{grid-template-columns:1fr}
+  .t-sidebar,.t-panel{display:none}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .feat-grid{grid-template-columns:1fr}
+  .how-grid{grid-template-columns:repeat(2,1fr)}
+  .price-grid{grid-template-columns:1fr}
+  .testi-grid{grid-template-columns:1fr}
+  .data-strip-inner{grid-template-columns:repeat(2,1fr)}
+  .footer-main{grid-template-columns:1fr 1fr}
+  .footer-brand{grid-column:1/-1;padding-right:0}
+  .how-connector{display:none}
+}
+@media(max-width:580px){
+  .hero{padding:110px 16px 60px}
+  .how-grid{grid-template-columns:1fr}
+  .footer-main{grid-template-columns:1fr}
+  .cta-form{flex-direction:column}
+  .cta-input{border-right:1px solid var(--border2)}
+  .cta-submit{height:40px;width:100%}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="logo">
+      <div class="logo-mark"></div>
+      OBSERRA
+    </a>
+    <ul class="nav-links">
+      <li><a href="#platform" class="active">Platform</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#">Docs</a></li>
+      <li><a href="#">Blog</a></li>
+    </ul>
+    <div class="nav-right">
+      <div class="nav-status">
+        <div class="status-dot"></div>
+        ALL SYSTEMS NOMINAL
+      </div>
+      <button class="btn-nav">Deploy Free</button>
+    </div>
+    <button class="hamburger" id="hamburger">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#platform">Platform</a>
+  <a href="#features">Features</a>
+  <a href="#pricing">Pricing</a>
+  <a href="#">Docs</a>
+  <a href="#">Blog</a>
+  <a href="#" class="m-cta">→ Deploy Free</a>
+</div>
+
+<div class="ticker-bar">
+  <div class="ticker-label">LIVE TELEMETRY</div>
+  <div class="ticker-scroll">
+    <div class="ticker-item"><span class="t-name">api-gateway</span><span class="t-up">↑ 99.99%</span><span>/ 38ms p99</span></div>
+    <div class="ticker-item"><span class="t-name">payment-svc</span><span class="t-up">↑ 99.94%</span><span>/ 54ms p99</span></div>
+    <div class="ticker-item"><span class="t-name">auth-service</span><span class="t-up">↑ 100%</span><span>/ 12ms p99</span></div>
+    <div class="ticker-item"><span class="t-name">db-primary</span><span class="t-down">↓ 98.1%</span><span>/ 210ms p99</span></div>
+    <div class="ticker-item"><span class="t-name">cache-redis</span><span class="t-up">↑ 99.99%</span><span>/ 1ms p99</span></div>
+    <div class="ticker-item"><span class="t-name">worker-queue</span><span class="t-up">↑ 99.87%</span><span>/ 89ms avg</span></div>
+    <div class="ticker-item"><span class="t-name">ml-inference</span><span class="t-up">↑ 99.91%</span><span>/ 124ms p99</span></div>
+    <div class="ticker-item"><span class="t-name">api-gateway</span><span class="t-up">↑ 99.99%</span><span>/ 38ms p99</span></div>
+    <div class="ticker-item"><span class="t-name">payment-svc</span><span class="t-up">↑ 99.94%</span><span>/ 54ms p99</span></div>
+    <div class="ticker-item"><span class="t-name">auth-service</span><span class="t-up">↑ 100%</span><span>/ 12ms p99</span></div>
+    <div class="ticker-item"><span class="t-name">db-primary</span><span class="t-down">↓ 98.1%</span><span>/ 210ms p99</span></div>
+    <div class="ticker-item"><span class="t-name">cache-redis</span><span class="t-up">↑ 99.99%</span><span>/ 1ms p99</span></div>
+    <div class="ticker-item"><span class="t-name">worker-queue</span><span class="t-up">↑ 99.87%</span><span>/ 89ms avg</span></div>
+    <div class="ticker-item"><span class="t-name">ml-inference</span><span class="t-up">↑ 99.91%</span><span>/ 124ms p99</span></div>
+  </div>
+</div>
+
+<section class="hero" id="platform">
+  <div class="hero-eyebrow">
+    <span class="eyebrow-tag">v2.4.1 · PRODUCTION READY</span>
+    <span class="eyebrow-line">// infrastructure intelligence platform</span>
+  </div>
+  <h1 class="hero-title">
+    <span class="dim">TOTAL</span><br>
+    INFRA<span class="amber">.</span><br>
+    VISIBILITY<span class="amber">.</span>
+  </h1>
+  <div class="hero-subtitle">Zero config · eBPF-native · AI-powered</div>
+  <p class="hero-desc">Obserra automatically maps your entire infrastructure — services, dependencies, latency, errors — in real time. No instrumentation. No YAML. Just signal.</p>
+  <div class="hero-actions">
+    <a href="#" class="btn-primary">
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1 5h8M5 1l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      DEPLOY FREE
+    </a>
+    <a href="#" class="btn-secondary">
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="4" stroke="currentColor" stroke-width="1.2"/><path d="M3.5 3.5L6.5 5 3.5 6.5V3.5z" fill="currentColor"/></svg>
+      WATCH DEMO
+    </a>
+    <a href="#" class="btn-secondary">READ DOCS →</a>
+  </div>
+
+  <div class="hero-terminal">
+    <div class="terminal-header">
+      <div class="t-dots">
+        <div class="t-dot r"></div>
+        <div class="t-dot y"></div>
+        <div class="t-dot g"></div>
+      </div>
+      <div class="t-path">obserra — production · us-east-1 · 24 services monitored</div>
+      <div class="t-time" id="clock">00:00:00 UTC</div>
+    </div>
+    <div class="terminal-body">
+      <div class="t-sidebar">
+        <div class="t-sidebar-title">Navigation</div>
+        <div class="t-nav-item active"><div class="t-nav-dot"></div>Overview</div>
+        <div class="t-nav-item"><div class="t-nav-dot"></div>Metrics</div>
+        <div class="t-nav-item"><div class="t-nav-dot"></div>Traces</div>
+        <div class="t-nav-item"><div class="t-nav-dot"></div>Logs <span class="t-nav-badge">3</span></div>
+        <div class="t-nav-item"><div class="t-nav-dot"></div>Services <span class="t-nav-badge ok">24</span></div>
+        <div class="t-nav-item"><div class="t-nav-dot"></div>Alerts</div>
+        <div class="t-nav-item"><div class="t-nav-dot"></div>Dashboards</div>
+        <div class="t-nav-item"><div class="t-nav-dot"></div>Profiler</div>
+        <div class="t-nav-item"><div class="t-nav-dot"></div>Intel AI</div>
+        <div class="t-nav-item"><div class="t-nav-dot"></div>Settings</div>
+      </div>
+      <div class="t-main">
+        <div class="t-section-label">// system_health · last 1h · auto-refresh 10s</div>
+        <div class="kpi-grid">
+          <div class="kpi-cell">
+            <div class="kpi-label">Global Uptime</div>
+            <div class="kpi-value green">99.98<span style="font-size:.9rem;color:var(--text2)">%</span></div>
+            <div class="kpi-delta up">↑ +0.01% vs yesterday</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">P99 Latency</div>
+            <div class="kpi-value amber">47<span style="font-size:.9rem;color:var(--text2)">ms</span></div>
+            <div class="kpi-delta dn">↑ +3ms vs 1h ago</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Error Rate</div>
+            <div class="kpi-value red">0.03<span style="font-size:.9rem;color:var(--text2)">%</span></div>
+            <div class="kpi-delta up">↓ -0.01% vs 1h ago</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Throughput</div>
+            <div class="kpi-value">12.4<span style="font-size:.9rem;color:var(--text2)">k/s</span></div>
+            <div class="kpi-delta up">↑ peak 18.2k/s</div>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart-top">
+            <span class="chart-title">REQUEST RATE · req/s</span>
+            <div class="chart-tabs">
+              <button class="chart-tab active">1H</button>
+              <button class="chart-tab">6H</button>
+              <button class="chart-tab">24H</button>
+              <button class="chart-tab">7D</button>
+            </div>
+          </div>
+          <div class="chart-svg-wrap">
+            <svg viewBox="0 0 700 88" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="aG" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f0a500" stop-opacity="0.15"/>
+                  <stop offset="100%" stop-color="#f0a500" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <line x1="0" y1="22" x2="700" y2="22" stroke="#1f1f1f" stroke-width="1"/>
+              <line x1="0" y1="44" x2="700" y2="44" stroke="#1f1f1f" stroke-width="1"/>
+              <line x1="0" y1="66" x2="700" y2="66" stroke="#1f1f1f" stroke-width="1"/>
+              <path d="M0 65 C40 60,70 50,110 48 C150 46,170 58,210 52 C250 46,270 30,310 26 C350 22,370 38,410 32 C450 26,470 15,510 12 C545 10,570 18,600 14 C630 10,660 16,700 13 L700 88 L0 88Z" fill="url(#aG)"/>
+              <path d="M0 65 C40 60,70 50,110 48 C150 46,170 58,210 52 C250 46,270 30,310 26 C350 22,370 38,410 32 C450 26,470 15,510 12 C545 10,570 18,600 14 C630 10,660 16,700 13" stroke="#f0a500" stroke-width="1.5" fill="none"/>
+              <line x1="310" y1="26" x2="310" y2="60" stroke="#ef4444" stroke-width="1" stroke-dasharray="2,2"/>
+              <circle cx="310" cy="26" r="3" fill="#ef4444"/>
+            </svg>
+          </div>
+        </div>
+        <div class="log-feed">
+          <div class="log-feed-header">
+            <span>Event Log</span>
+            <span class="live-badge"><span class="status-dot"></span>LIVE</span>
+          </div>
+          <div class="log-row"><span class="log-time">14:23:07</span><span class="log-level err">ERR</span><span class="log-msg">db-primary: slow query detected · 847ms · SELECT * FROM orders WHERE user_id = $1 AND status...</span></div>
+          <div class="log-row"><span class="log-time">14:22:54</span><span class="log-level warn">WRN</span><span class="log-msg">payment-svc: memory usage 78% · approaching threshold 85% · 3 replicas</span></div>
+          <div class="log-row"><span class="log-time">14:21:33</span><span class="log-level ok">OK</span><span class="log-msg">api-gateway: deployment complete · v1.8.4 · 0 errors · 3 pods healthy</span></div>
+          <div class="log-row"><span class="log-time">14:20:11</span><span class="log-level info">INF</span><span class="log-msg">auth-service: token refresh rate +12% · 4.2k req/s · within normal bounds</span></div>
+        </div>
+      </div>
+      <div class="t-panel">
+        <div class="panel-section">
+          <div class="panel-title">Service Health</div>
+          <div class="service-row"><div class="svc-indicator ok"></div><span class="svc-name">api-gateway</span><span class="svc-val">99.99%</span></div>
+          <div class="service-row"><div class="svc-indicator ok"></div><span class="svc-name">auth-service</span><span class="svc-val">100%</span></div>
+          <div class="service-row"><div class="svc-indicator warn"></div><span class="svc-name">payment-svc</span><span class="svc-val">99.94%</span></div>
+          <div class="service-row"><div class="svc-indicator err"></div><span class="svc-name">db-primary</span><span class="svc-val">98.1%</span></div>
+          <div class="service-row"><div class="svc-indicator ok"></div><span class="svc-name">cache-redis</span><span class="svc-val">99.99%</span></div>
+          <div class="service-row"><div class="svc-indicator ok"></div><span class="svc-name">worker-queue</span><span class="svc-val">99.87%</span></div>
+        </div>
+        <div class="panel-section" style="margin-top:4px">
+          <div class="panel-title">Active Alerts</div>
+          <div class="alert-item" style="margin-top:0">
+            <div class="alert-head"><span class="alert-severity crit">CRIT</span>db-primary slow query</div>
+            <div class="alert-meta">Triggered 14:23:07 · 2m ago</div>
+          </div>
+          <div class="alert-item">
+            <div class="alert-head"><span class="alert-severity warn">WARN</span>payment-svc mem high</div>
+            <div class="alert-meta">Triggered 14:22:54 · 3m ago</div>
+          </div>
+          <div class="alert-item">
+            <div class="alert-head"><span class="alert-severity info">INFO</span>Deployment api-gateway</div>
+            <div class="alert-meta">Completed 14:21:33 · success</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="data-strip">
+  <div class="data-strip-inner">
+    <div class="data-cell reveal"><div class="data-num">70%</div><div class="data-label">Faster Incident Resolution</div></div>
+    <div class="data-cell reveal reveal-d1"><div class="data-num">10M+</div><div class="data-label">Events Processed / Second</div></div>
+    <div class="data-cell reveal reveal-d2"><div class="data-num">&lt;1ms</div><div class="data-label">eBPF Agent Overhead</div></div>
+    <div class="data-cell reveal reveal-d3"><div class="data-num">500+</div><div class="data-label">Engineering Teams</div></div>
+  </div>
+</div>
+
+<div class="section" id="features">
+  <p class="s-label reveal">Platform Capabilities</p>
+  <h2 class="s-title reveal reveal-d1">Full-stack observability.<br>Zero configuration.</h2>
+  <p class="s-desc reveal reveal-d2">Obserra deploys an eBPF agent that automatically discovers, instruments, and maps your entire infrastructure — from kernel to application layer.</p>
+  <div class="feat-grid reveal">
+    <div class="feat-cell">
+      <div class="feat-num">01</div>
+      <div class="feat-icon-row"><div class="feat-icon">⬡</div><div class="feat-name">eBPF Tracing</div></div>
+      <p class="feat-desc">Kernel-level instrumentation with zero code changes. Captures HTTP, gRPC, SQL, Redis, and 30+ protocols automatically. &lt;1ms overhead guaranteed.</p>
+    </div>
+    <div class="feat-cell">
+      <div class="feat-num">02</div>
+      <div class="feat-icon-row"><div class="feat-icon">◈</div><div class="feat-name">AI Root Cause</div></div>
+      <p class="feat-desc">When an incident fires, Obserra AI correlates signals across your entire stack and surfaces the root cause with a fix suggestion — in seconds, not hours.</p>
+    </div>
+    <div class="feat-cell">
+      <div class="feat-num">03</div>
+      <div class="feat-icon-row"><div class="feat-icon">⊕</div><div class="feat-name">Unified Timeline</div></div>
+      <p class="feat-desc">Metrics, logs, traces, and profiling on a single correlated timeline. See exactly how a log spike relates to a latency anomaly in context.</p>
+    </div>
+    <div class="feat-cell">
+      <div class="feat-num">04</div>
+      <div class="feat-icon-row"><div class="feat-icon">◎</div><div class="feat-name">Service Map</div></div>
+      <p class="feat-desc">Auto-discovered dependency graph of your entire system. Traffic flows, error rates, and latency heatmaps updated continuously in real time.</p>
+    </div>
+    <div class="feat-cell">
+      <div class="feat-num">05</div>
+      <div class="feat-icon-row"><div class="feat-icon">⌁</div><div class="feat-name">Smart Alerting</div></div>
+      <p class="feat-desc">Adaptive baselines eliminate noise. Alerts route to the right person with full context via Slack, PagerDuty, or webhook — no alert fatigue.</p>
+    </div>
+    <div class="feat-cell">
+      <div class="feat-num">06</div>
+      <div class="feat-icon-row"><div class="feat-icon">⊞</div><div class="feat-name">Self-Hosted / Cloud</div></div>
+      <p class="feat-desc">Full data sovereignty with self-hosted deployment via Helm or Docker. Or use our managed cloud. Same product, your choice, zero lock-in.</p>
+    </div>
+  </div>
+</div>
+
+<hr class="section-divider">
+
+<div class="section" id="how" style="padding-bottom:0">
+  <p class="s-label reveal">Deployment</p>
+  <h2 class="s-title reveal reveal-d1">Up and running<br>in under 5 minutes.</h2>
+  <p class="s-desc reveal reveal-d2">No PhD in observability required. Obserra is engineered for real teams under real pressure.</p>
+</div>
+<div style="max-width:1200px;margin:0 auto;padding:0 20px 80px">
+  <div class="how-grid reveal">
+    <div class="how-cell">
+      <div class="how-num">01</div>
+      <div class="how-title">Deploy Agent</div>
+      <p class="how-desc">Install via <code style="color:var(--amber);font-size:11px">helm install obserra</code> or a single curl command. Supports Kubernetes, Docker, and bare metal. Auto-discovers all workloads.</p>
+      <div class="how-connector"></div>
+    </div>
+    <div class="how-cell">
+      <div class="how-num">02</div>
+      <div class="how-title">Data Flows</div>
+      <p class="how-desc">eBPF captures traces, metrics, and logs at the kernel level — no code changes, no sidecars, no restarts. Everything starts flowing in &lt;60 seconds.</p>
+      <div class="how-connector"></div>
+    </div>
+    <div class="how-cell">
+      <div class="how-num">03</div>
+      <div class="how-title">Get Insights</div>
+      <p class="how-desc">Obserra AI correlates your telemetry and surfaces anomalies, bottlenecks, and risks in real time — with human-readable explanations and fix suggestions.</p>
+      <div class="how-connector"></div>
+    </div>
+    <div class="how-cell">
+      <div class="how-num">04</div>
+      <div class="how-title">Ship Faster</div>
+      <p class="how-desc">Alert fatigue is over. Smart routing delivers the right signal to the right person with full context. Average MTTR drops 70% in the first 30 days.</p>
+    </div>
+  </div>
+</div>
+
+<hr class="section-divider">
+
+<div class="section" id="pricing">
+  <p class="s-label reveal">Pricing</p>
+  <h2 class="s-title reveal reveal-d1">Transparent.<br>No surprises.</h2>
+  <p class="s-desc reveal reveal-d2">Start free. Scale as you grow. No hidden fees, no per-seat traps, no vendor lock-in.</p>
+  <div class="price-grid reveal">
+    <div class="price-cell">
+      <div class="price-tier">// Starter</div>
+      <div class="price-amount">$0</div>
+      <div class="price-period">forever free</div>
+      <div class="price-tagline">For side projects and small teams getting started with observability.</div>
+      <div class="price-feats">
+        <div class="pf"><span class="pf-check">✓</span>Up to 3 services</div>
+        <div class="pf"><span class="pf-check">✓</span>7-day data retention</div>
+        <div class="pf"><span class="pf-check">✓</span>Metrics & logs</div>
+        <div class="pf"><span class="pf-check">✓</span>Community support</div>
+        <div class="pf disabled"><span class="pf-x">✗</span>AI Root Cause Analysis</div>
+        <div class="pf disabled"><span class="pf-x">✗</span>Custom alert routing</div>
+        <div class="pf disabled"><span class="pf-x">✗</span>Self-hosted option</div>
+      </div>
+      <a href="#" class="btn-price-outline">Get started free</a>
+    </div>
+    <div class="price-cell featured">
+      <div class="price-featured-tag">MOST POPULAR</div>
+      <div class="price-tier">// Pro</div>
+      <div class="price-amount">$49</div>
+      <div class="price-period">per month · billed annually</div>
+      <div class="price-tagline">Full observability for growing teams who need real answers fast.</div>
+      <div class="price-feats">
+        <div class="pf"><span class="pf-check">✓</span>Unlimited services</div>
+        <div class="pf"><span class="pf-check">✓</span>30-day data retention</div>
+        <div class="pf"><span class="pf-check">✓</span>Metrics, logs & traces</div>
+        <div class="pf"><span class="pf-check">✓</span>AI Root Cause Analysis</div>
+        <div class="pf"><span class="pf-check">✓</span>Smart alert routing</div>
+        <div class="pf"><span class="pf-check">✓</span>Slack + PagerDuty</div>
+        <div class="pf"><span class="pf-check">✓</span>Priority email support</div>
+      </div>
+      <a href="#" class="btn-price-solid">Start 14-day trial →</a>
+    </div>
+    <div class="price-cell">
+      <div class="price-tier">// Enterprise</div>
+      <div class="price-amount">Custom</div>
+      <div class="price-period">volume-based pricing</div>
+      <div class="price-tagline">For large teams with compliance requirements and self-hosting needs.</div>
+      <div class="price-feats">
+        <div class="pf"><span class="pf-check">✓</span>Everything in Pro</div>
+        <div class="pf"><span class="pf-check">✓</span>Self-hosted deployment</div>
+        <div class="pf"><span class="pf-check">✓</span>Custom data retention</div>
+        <div class="pf"><span class="pf-check">✓</span>SSO / SAML</div>
+        <div class="pf"><span class="pf-check">✓</span>Dedicated SLA</div>
+        <div class="pf"><span class="pf-check">✓</span>Dedicated Slack channel</div>
+        <div class="pf"><span class="pf-check">✓</span>On-premise option</div>
+      </div>
+      <a href="#" class="btn-price-outline">Contact sales</a>
+    </div>
+  </div>
+</div>
+
+<hr class="section-divider">
+
+<div class="section">
+  <p class="s-label reveal">Testimonials</p>
+  <h2 class="s-title reveal reveal-d1">Used by engineers<br>who ship at scale.</h2>
+  <div class="testi-grid reveal">
+    <div class="testi-cell">
+      <div class="testi-quote-mark">"</div>
+      <p class="testi-quote">Obserra cut our incident MTTR in half. The AI root cause analysis found a database connection leak we'd been hunting for three weeks. Deployed in 20 minutes, full traces in 60 seconds.</p>
+      <div class="testi-divider"></div>
+      <div class="testi-author">
+        <div class="testi-avatar">AL</div>
+        <div><div class="author-name">Alex Lin</div><div class="author-role">Staff SRE · Vercel</div></div>
+      </div>
+    </div>
+    <div class="testi-cell">
+      <div class="testi-quote-mark">"</div>
+      <p class="testi-quote">We replaced Datadog + Grafana + Jaeger with Obserra. Cheaper, simpler, and the correlation between logs and traces is genuinely better. Our on-call team actually sleeps now.</p>
+      <div class="testi-divider"></div>
+      <div class="testi-author">
+        <div class="testi-avatar">JK</div>
+        <div><div class="author-name">Jonas Kraft</div><div class="author-role">CTO · Flowmeet</div></div>
+      </div>
+    </div>
+    <div class="testi-cell">
+      <div class="testi-quote-mark">"</div>
+      <p class="testi-quote">The eBPF agent just works. No sidecars, no instrumentation, no fighting with config files. It found a latency regression from a dependency we didn't even know we had.</p>
+      <div class="testi-divider"></div>
+      <div class="testi-author">
+        <div class="testi-avatar">MR</div>
+        <div><div class="author-name">Maria Rossi</div><div class="author-role">Platform Lead · Shopify</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cta-section">
+  <div class="cta-inner">
+    <p class="s-label reveal" style="justify-content:center">Deploy Now</p>
+    <h2 class="cta-title reveal reveal-d1">Your infrastructure<br>is talking.<br>Start listening.</h2>
+    <p class="cta-sub reveal reveal-d2">Free forever · no credit card required · deployed in under 5 minutes.</p>
+    <div class="cta-form reveal reveal-d3">
+      <input type="email" class="cta-input" placeholder="engineer@company.com">
+      <button class="cta-submit">DEPLOY →</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-main">
+    <div class="footer-brand">
+      <div class="footer-logo"><div class="logo-mark"></div>OBSERRA</div>
+      <p class="footer-tagline">AI-powered infrastructure intelligence for engineering teams who demand clarity, speed, and zero guesswork.</p>
+      <div class="footer-social">
+        <a href="#" class="social-btn">GH</a>
+        <a href="#" class="social-btn">X</a>
+        <a href="#" class="social-btn">LI</a>
+        <a href="#" class="social-btn">YT</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Product</h4>
+      <ul>
+        <li><a href="#">Features</a></li>
+        <li><a href="#">Pricing</a></li>
+        <li><a href="#">Changelog</a></li>
+        <li><a href="#">Roadmap</a></li>
+        <li><a href="#">Status</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Developers</h4>
+      <ul>
+        <li><a href="#">Quickstart</a></li>
+        <li><a href="#">API Reference</a></li>
+        <li><a href="#">Integrations</a></li>
+        <li><a href="#">Self-hosting</a></li>
+        <li><a href="#">GitHub</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Security</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 OBSERRA, INC. · ALL RIGHTS RESERVED</p>
+    <div class="footer-links">
+      <a href="#">Terms</a>
+      <a href="#">Privacy</a>
+      <a href="#">Cookies</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Live clock
+function tick(){
+  const n=new Date(),p=v=>String(v).padStart(2,'0');
+  const el=document.getElementById('clock');
+  if(el) el.textContent=`${p(n.getUTCHours())}:${p(n.getUTCMinutes())}:${p(n.getUTCSeconds())} UTC`;
+}
+tick(); setInterval(tick,1000);
+
+// Hamburger
+const ham=document.getElementById('hamburger');
+const mob=document.getElementById('mobileMenu');
+ham.addEventListener('click',()=>mob.classList.toggle('open'));
+mob.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>mob.classList.remove('open')));
+
+// Scroll reveal
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}});
+},{threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// Chart tabs
+document.querySelectorAll('.chart-tab').forEach(t=>{
+  t.addEventListener('click',function(){
+    document.querySelectorAll('.chart-tab').forEach(x=>x.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
